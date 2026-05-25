@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Fraud Detection System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>UPI Fraud Guard</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#dashboard">Dashboard</a></li>
+                <li><a href="#detection">Detection</a></li>
+                <li><a href="#analytics">Analytics</a></li>
+                <li><a href="#report">Report</a></li>
+                <li><button class="logout-btn" onclick="logout()">Logout</button></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="header-content">
+                <h1>UPI Fraud Detection System</h1>
+                <p>Advanced Real-Time Fraud Detection & Analysis Platform</p>
+            </div>
+            <div class="header-stats">
+                <div class="stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <h3 id="totalScanned">0</h3>
+                        <p>Transactions Scanned</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <h3 id="fraudDetected">0</h3>
+                        <p>Fraud Detected</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <h3 id="safeRate">0%</h3>
+                        <p>Safety Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Detection Panel -->
+            <div class="panel detection-panel" id="detection">
+                <div class="panel-header">
+                    <h2><i class="fas fa-microscope"></i> Real-Time Fraud Detection</h2>
+                </div>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="amount">Transaction Amount (₹)</label>
+                        <input type="number" id="amount" placeholder="Enter amount" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="frequency">Transaction Frequency (per day)</label>
+                        <input type="number" id="frequency" placeholder="Enter frequency" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="dayOfWeek">Day of Week</label>
+                        <select id="dayOfWeek">
+                            <option value="0">Sunday</option>
+                            <option value="1">Monday</option>
+                            <option value="2">Tuesday</option>
+                            <option value="3">Wednesday</option>
+                            <option value="4">Thursday</option>
+                            <option value="5">Friday</option>
+                            <option value="6">Saturday</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">Time of Day (0-23)</label>
+                        <input type="number" id="time" placeholder="Enter hour" min="0" max="23">
+                    </div>
+                    <div class="form-group">
+                        <label for="deviceAge">Device Age (days)</label>
+                        <input type="number" id="deviceAge" placeholder="Enter device age" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location Change</label>
+                        <select id="location">
+                            <option value="0">Same Location</option>
+                            <option value="1">Different City</option>
+                            <option value="2">Different Country</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipientNew">Recipient Type</label>
+                        <select id="recipientNew">
+                            <option value="0">Known Recipient</option>
+                            <option value="1">New Recipient</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="avgAmount">Average Transaction Amount (₹)</label>
+                        <input type="number" id="avgAmount" placeholder="Enter average amount" min="0" step="0.01">
+                    </div>
+                    <button class="detect-btn" onclick="analyzeFraud()">
+                        <i class="fas fa-play"></i> Analyze Transaction
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="panel results-panel" id="results" style="display:none;">
+                <div class="panel-header">
+                    <h2><i class="fas fa-chart-pie"></i> Analysis Results</h2>
+                </div>
+                <div class="results-content">
+                    <div class="risk-meter">
+                        <div class="risk-indicator">
+                            <div class="risk-circle" id="riskCircle">
+                                <span id="riskScore">0%</span>
+                            </div>
+                            <p id="riskLabel">Analyzing...</p>
+                        </div>
+                    </div>
+                    <div class="risk-details">
+                        <div class="detail-item">
+                            <span class="label">Fraud Probability:</span>
+                            <span class="value" id="fraudProb">0%</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Risk Level:</span>
+                            <span class="value" id="riskLevel">Low</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Confidence Score:</span>
+                            <span class="value" id="confidence">0%</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Recommendation:</span>
+                            <span class="value" id="recommendation">Proceed</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="analysis-breakdown">
+                    <h3>Factor Analysis</h3>
+                    <div id="factorListContainer"></div>
+                </div>
+            </div>
+
+            <!-- Analytics Dashboard -->
+            <div class="panel analytics-panel" id="analytics">
+                <div class="panel-header">
+                    <h2><i class="fas fa-chart-bar"></i> Analytics Dashboard</h2>
+                </div>
+                <div class="charts-container">
+                    <div class="chart-box">
+                        <h3>Fraud Risk Distribution</h3>
+                        <canvas id="riskChart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h3>Detection Accuracy</h3>
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h3>Transaction Analysis</h3>
+                        <canvas id="transactionChart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h3>Time-based Pattern</h3>
+                        <canvas id="patternChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Section -->
+            <div class="panel report-panel" id="report">
+                <div class="panel-header">
+                    <h2><i class="fas fa-file-alt"></i> Detection Report</h2>
+                </div>
+                <div class="report-content">
+                    <div id="reportContainer" class="report-container">
+                        <p style="text-align: center; color: #999;">No transactions analyzed yet. Analyze a transaction to generate a report.</p>
+                    </div>
+                    <button class="export-btn" id="exportBtn" style="display:none;" onclick="exportReport()">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 UPI Fraud Detection System. All rights reserved. | Advanced AI-Powered Security</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
